@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PITER • Meu Mundo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap');
+
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Orbitron,Arial,sans-serif;background:#02040b;color:#fff;overflow-x:hidden}
+body{min-height:100vh}
+.page{
+  min-height:100vh; position:relative; display:flex; align-items:center; justify-content:center;
+  padding:28px 18px; overflow:hidden;
+}
+.page::before{
+  content:""; position:absolute; inset:0; background:
+    linear-gradient(rgba(0,0,10,.35),rgba(0,0,10,.78)),
+    url("akaza-bg.jpg") center/cover no-repeat;
+  filter:saturate(1.25) contrast(1.08); transform:scale(1.04); z-index:0;
+}
+.page::after{
+  content:""; position:absolute; inset:-30%; background:radial-gradient(circle,rgba(0,140,255,.16),transparent 42%);
+  animation:pulse 4s ease-in-out infinite; z-index:0;
+}
+.card{
+  position:relative; z-index:2; width:min(430px,100%); min-height:620px;
+  border:1px solid rgba(80,190,255,.35); border-radius:28px; padding:28px 22px;
+  background:rgba(2,6,18,.62); backdrop-filter:blur(10px);
+  box-shadow:0 0 60px rgba(0,120,255,.2), inset 0 0 30px rgba(0,130,255,.06);
+  text-align:center;
+}
+.photo{
+  width:128px;height:128px;border-radius:50%;object-fit:cover;object-position:center;
+  border:3px solid #62d5ff; box-shadow:0 0 28px rgba(0,166,255,.75);
+  animation:float 3s ease-in-out infinite;
+}
+h1{font-size:42px;letter-spacing:8px;margin:18px 0 4px;text-shadow:0 0 18px #20aaff}
+.sub{color:#9fdfff;font-size:12px;letter-spacing:3px;margin-bottom:32px}
+.btn{
+  width:100%; border:1px solid #36c8ff; color:#fff; background:linear-gradient(90deg,rgba(0,107,255,.35),rgba(0,213,255,.18));
+  border-radius:15px; padding:17px 20px; font:700 16px Orbitron; letter-spacing:3px; cursor:pointer;
+  box-shadow:0 0 18px rgba(0,180,255,.28); transition:.2s; margin:7px 0;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(0,200,255,.55)}
+.note{font-size:10px;color:#83a7bc;margin-top:20px;letter-spacing:1px}
+
+/* Fight screen */
+#fight{display:none;position:fixed;inset:0;z-index:10;background:#01030a}
+#fight.show{display:block}
+.arena{
+  position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(circle at 50% 65%,rgba(0,110,255,.35),transparent 30%),
+             linear-gradient(#020611,#000);
+}
+.arena:before{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 45px,rgba(0,130,255,.08) 46px 47px),
+             linear-gradient(0deg,rgba(0,170,255,.12),transparent 45%);
+  transform:perspective(300px) rotateX(55deg) scale(1.7) translateY(30%);
+  transform-origin:bottom;
+}
+.title{position:absolute;top:24px;width:100%;text-align:center;z-index:3}
+.title b{font-size:clamp(20px,6vw,34px);letter-spacing:4px;text-shadow:0 0 15px #008cff}
+.vs{color:#ff477e;margin:0 8px}
+.hud{position:absolute;top:82px;left:8%;right:8%;display:flex;justify-content:space-between;z-index:3;font-size:11px;letter-spacing:2px}
+.bar{height:10px;width:38vw;max-width:180px;border:1px solid #fff;margin-top:7px;background:#172033}
+.hp1{height:100%;width:78%;background:#31d8ff;box-shadow:0 0 10px #31d8ff}
+.hp2{height:100%;width:86%;background:#ff3c6e;box-shadow:0 0 10px #ff3c6e}
+.fighter{
+  position:absolute;bottom:17%;width:95px;height:210px;z-index:2;
+  filter:drop-shadow(0 0 15px rgba(0,180,255,.65));
+}
+.tan{left:14%;animation:tanMove 3.2s infinite ease-in-out}
+.aka{right:14%;filter:drop-shadow(0 0 16px rgba(255,30,100,.75));animation:akaMove 3.2s infinite ease-in-out}
+.head{width:58px;height:58px;border-radius:50%;background:#c7e6ff;position:absolute;left:19px;top:0;border:3px solid #77dfff}
+.aka .head{background:#b8d7ff;border-color:#ff4e83}
+.body{position:absolute;left:24px;top:55px;width:48px;height:90px;border-radius:14px 14px 8px 8px;background:#087dcc;transform:skew(-5deg)}
+.aka .body{background:#9c245b}
+.arm,.leg{position:absolute;width:18px;border-radius:12px;background:#b8e9ff;transform-origin:top center}
+.arm{height:78px;top:64px}.arm.a1{left:13px;transform:rotate(38deg)}.arm.a2{left:58px;transform:rotate(-55deg)}
+.aka .arm{background:#a7d4ff}.aka .arm.a1{transform:rotate(55deg)}.aka .arm.a2{transform:rotate(-35deg)}
+.leg{height:95px;top:137px;background:#79cfff}.leg.a1{left:24px;transform:rotate(13deg)}.leg.a2{left:52px;transform:rotate(-12deg)}
+.aka .leg{background:#76aee0}.aka .leg.a1{transform:rotate(17deg)}.aka .leg.a2{transform:rotate(-17deg)}
+.label{position:absolute;top:225px;width:140px;left:-23px;text-align:center;font-size:11px;letter-spacing:2px}
+.fx{position:absolute;z-index:4;left:50%;top:52%;transform:translate(-50%,-50%) scale(.3);font-size:70px;font-weight:900;color:#fff;opacity:0;pointer-events:none;text-shadow:0 0 25px #00c8ff}
+.fx.hit{animation:hit .45s ease-out}
+.close{
+ position:absolute;right:16px;top:15px;z-index:9;border:1px solid #5dcfff;background:rgba(0,0,0,.45);
+ color:#fff;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer
+}
+.fightbtn{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;width:min(300px,80%)}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes pulse{50%{transform:scale(1.1);opacity:.7}}
+@keyframes tanMove{0%,100%{transform:translateX(0) rotate(0)}45%{transform:translateX(105px) rotate(7deg)}55%{transform:translateX(125px) rotate(-8deg)}}
+@keyframes akaMove{0%,100%{transform:translateX(0) rotate(0)}45%{transform:translateX(-105px) rotate(-7deg)}55%{transform:translateX(-125px) rotate(8deg)}}
+@keyframes hit{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-10deg)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(10deg)}}
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="card">
+    <img class="photo" src="piter.jpg" alt="Piter">
+    <h1>PITER</h1>
+    <div class="sub">TREINO • LUTA • EVOLUÇÃO</div>
+    <button class="btn" onclick="openFight()">⚔️ LUTA</button>
+    <div class="note">ENTRE POR SUA CONTA E RISCO ⚡</div>
+  </div>
+</section>
+
+<section id="fight">
+  <button class="close" onclick="closeFight()">×</button>
+  <div class="arena">
+    <div class="title"><b>TANJIRO <span class="vs">VS</span> AKAZA</b></div>
+    <div class="hud">
+      <div>TANJIRO<div class="bar"><div class="hp1" id="hp1"></div></div></div>
+      <div style="text-align:right">AKAZA<div class="bar"><div class="hp2" id="hp2"></div></div></div>
+    </div>
+
+    <div class="fighter tan">
+      <div class="head"></div><div class="body"></div>
+      <div class="arm a1"></div><div class="arm a2"></div>
+      <div class="leg a1"></div><div class="leg a2"></div>
+      <div class="label">TANJIRO</div>
+    </div>
+    <div class="fighter aka">
+      <div class="head"></div><div class="body"></div>
+      <div class="arm a1"></div><div class="arm a2"></div>
+      <div class="leg a1"></div><div class="leg a2"></div>
+      <div class="label">AKAZA</div>
+    </div>
+
+    <div class="fx" id="fx">IMPACT!</div>
+    <button class="btn fightbtn" onclick="attack()">⚡ ATACAR</button>
+  </div>
+</section>
+
+<script>
+let hp1=78,hp2=86;
+function openFight(){
+  document.getElementById('fight').classList.add('show');
+  attack();
+}
+function closeFight(){document.getElementById('fight').classList.remove('show')}
+function attack(){
+  const fx=document.getElementById('fx');
+  fx.classList.remove('hit'); void fx.offsetWidth; fx.classList.add('hit');
+  if(Math.random()>.5){hp2=Math.max(0,hp2-8);document.getElementById('hp2').style.width=hp2+'%'}
+  else {hp1=Math.max(0,hp1-7);document.getElementById('hp1').style.width=hp1+'%'}
+  if(hp1===0||hp2===0){
+    setTimeout(()=>{hp1=78;hp2=86;document.getElementById('hp1').style.width='78%';document.getElementById('hp2').style.width='86%'},700);
+  }
+}
+</script>
+</body>
+</html>
